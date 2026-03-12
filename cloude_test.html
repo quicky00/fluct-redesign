@@ -1,0 +1,1271 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>fluct | パブリッシャーの未来を、パブリッシャーと創る</title>
+  <style>
+    :root {
+      --primary: #00e5ff;
+      --secondary: #7c4dff;
+      --accent: #ff4081;
+      --bg-dark: #050810;
+      --bg-card: #0a0f1e;
+      --bg-card2: #0d1428;
+      --text: #e8eaf6;
+      --text-muted: #7986cb;
+      --border: rgba(0,229,255,0.15);
+      --glow: 0 0 30px rgba(0,229,255,0.3);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg-dark);
+      color: var(--text);
+      font-family: 'Segoe UI', 'Noto Sans JP', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* ─── Canvas BG ─── */
+    #canvas-bg {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      z-index: 0;
+      opacity: 0.4;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 20px 60px;
+      background: rgba(5,8,16,0.85);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+      transition: all 0.3s;
+    }
+    nav.scrolled {
+      padding: 14px 60px;
+      background: rgba(5,8,16,0.97);
+    }
+    .nav-logo {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: -1px;
+      color: #fff;
+    }
+    .nav-logo span {
+      color: var(--primary);
+      text-shadow: 0 0 12px var(--primary);
+    }
+    .nav-links {
+      display: flex;
+      gap: 36px;
+      list-style: none;
+    }
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 13px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--primary); }
+    .nav-cta {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: #000 !important;
+      font-weight: 700 !important;
+      padding: 10px 24px;
+      border-radius: 4px;
+    }
+    .nav-cta:hover { opacity: 0.85; color: #000 !important; }
+
+    /* ─── HERO ─── */
+    .hero {
+      position: relative;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      padding: 0 60px;
+      z-index: 1;
+    }
+    .hero-content { max-width: 720px; }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(0,229,255,0.08);
+      border: 1px solid rgba(0,229,255,0.3);
+      padding: 6px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 28px;
+    }
+    .hero-badge::before {
+      content: '';
+      width: 6px; height: 6px;
+      background: var(--primary);
+      border-radius: 50%;
+      box-shadow: 0 0 8px var(--primary);
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%,100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.5; transform: scale(1.4); }
+    }
+    .hero h1 {
+      font-size: clamp(42px, 5.5vw, 72px);
+      font-weight: 900;
+      line-height: 1.1;
+      letter-spacing: -2px;
+      margin-bottom: 24px;
+    }
+    .hero h1 .line1 { color: #fff; display: block; }
+    .hero h1 .line2 {
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      display: block;
+    }
+    .hero-sub {
+      font-size: 18px;
+      color: var(--text-muted);
+      line-height: 1.7;
+      margin-bottom: 44px;
+      max-width: 540px;
+    }
+    .hero-actions {
+      display: flex;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--primary), #0090a8);
+      color: #000;
+      font-weight: 700;
+      font-size: 15px;
+      padding: 16px 36px;
+      border-radius: 6px;
+      text-decoration: none;
+      letter-spacing: 0.5px;
+      transition: all 0.25s;
+      box-shadow: 0 4px 24px rgba(0,229,255,0.35);
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 32px rgba(0,229,255,0.5);
+    }
+    .btn-outline {
+      background: transparent;
+      color: var(--text);
+      font-size: 15px;
+      padding: 15px 36px;
+      border-radius: 6px;
+      text-decoration: none;
+      border: 1px solid rgba(255,255,255,0.2);
+      transition: all 0.25s;
+    }
+    .btn-outline:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .hero-stats {
+      display: flex;
+      gap: 48px;
+      margin-top: 64px;
+      padding-top: 40px;
+      border-top: 1px solid var(--border);
+    }
+    .stat-num {
+      font-size: 36px;
+      font-weight: 900;
+      color: var(--primary);
+      letter-spacing: -1px;
+    }
+    .stat-label {
+      font-size: 12px;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+      margin-top: 4px;
+    }
+    .hero-visual {
+      position: absolute;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      width: 45%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .hex-grid {
+      width: 500px;
+      height: 500px;
+      position: relative;
+    }
+    .hex-ring {
+      position: absolute;
+      border-radius: 50%;
+      border: 1px solid;
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      animation: spin linear infinite;
+    }
+    .hex-ring:nth-child(1) {
+      width: 120px; height: 120px;
+      border-color: rgba(0,229,255,0.6);
+      animation-duration: 8s;
+    }
+    .hex-ring:nth-child(2) {
+      width: 220px; height: 220px;
+      border-color: rgba(124,77,255,0.4);
+      animation-duration: 15s;
+      animation-direction: reverse;
+    }
+    .hex-ring:nth-child(3) {
+      width: 340px; height: 340px;
+      border-color: rgba(0,229,255,0.2);
+      animation-duration: 25s;
+    }
+    .hex-ring:nth-child(4) {
+      width: 460px; height: 460px;
+      border-color: rgba(124,77,255,0.1);
+      animation-duration: 40s;
+      animation-direction: reverse;
+    }
+    @keyframes spin {
+      from { transform: translate(-50%,-50%) rotate(0deg); }
+      to { transform: translate(-50%,-50%) rotate(360deg); }
+    }
+    .hex-core {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%,-50%);
+      width: 70px; height: 70px;
+      background: radial-gradient(circle, var(--primary), var(--secondary));
+      border-radius: 50%;
+      box-shadow: 0 0 40px var(--primary), 0 0 80px rgba(0,229,255,0.3);
+      animation: glow-pulse 3s ease-in-out infinite;
+    }
+    @keyframes glow-pulse {
+      0%,100% { box-shadow: 0 0 40px var(--primary), 0 0 80px rgba(0,229,255,0.3); }
+      50% { box-shadow: 0 0 60px var(--primary), 0 0 120px rgba(0,229,255,0.5); }
+    }
+    .orbit-dot {
+      position: absolute;
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 10px var(--primary);
+    }
+
+    /* ─── SECTION COMMON ─── */
+    section { position: relative; z-index: 1; }
+    .section-label {
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 16px;
+    }
+    .section-title {
+      font-size: clamp(28px, 3.5vw, 44px);
+      font-weight: 900;
+      letter-spacing: -1px;
+      line-height: 1.15;
+      margin-bottom: 16px;
+    }
+    .section-desc {
+      color: var(--text-muted);
+      font-size: 16px;
+      line-height: 1.75;
+      max-width: 560px;
+    }
+
+    /* ─── TICKER ─── */
+    .ticker-wrap {
+      background: linear-gradient(90deg, var(--primary), var(--secondary), var(--accent), var(--primary));
+      background-size: 300% 100%;
+      animation: gradient-shift 6s linear infinite;
+      padding: 14px 0;
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+    }
+    @keyframes gradient-shift {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 300% 50%; }
+    }
+    .ticker {
+      display: flex;
+      gap: 80px;
+      animation: ticker 30s linear infinite;
+      white-space: nowrap;
+    }
+    @keyframes ticker {
+      from { transform: translateX(0); }
+      to { transform: translateX(-50%); }
+    }
+    .ticker span {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: #000;
+    }
+
+    /* ─── SERVICES ─── */
+    .services {
+      padding: 120px 60px;
+    }
+    .services-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 64px;
+    }
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2px;
+    }
+    .service-card {
+      background: var(--bg-card);
+      padding: 44px 36px;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.35s;
+      cursor: default;
+    }
+    .service-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0;
+      width: 100%; height: 2px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      transform: scaleX(0);
+      transform-origin: left;
+      transition: transform 0.35s;
+    }
+    .service-card::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at 20% 80%, rgba(0,229,255,0.05) 0%, transparent 60%);
+      opacity: 0;
+      transition: opacity 0.35s;
+    }
+    .service-card:hover {
+      background: var(--bg-card2);
+      transform: translateY(-4px);
+    }
+    .service-card:hover::before { transform: scaleX(1); }
+    .service-card:hover::after { opacity: 1; }
+    .service-icon {
+      width: 52px; height: 52px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, rgba(0,229,255,0.15), rgba(124,77,255,0.15));
+      border: 1px solid rgba(0,229,255,0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 24px;
+      font-size: 22px;
+    }
+    .service-tag {
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 12px;
+    }
+    .service-name {
+      font-size: 22px;
+      font-weight: 800;
+      color: #fff;
+      margin-bottom: 14px;
+      letter-spacing: -0.5px;
+    }
+    .service-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.7;
+    }
+    .service-arrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 24px;
+      font-size: 13px;
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: 600;
+      opacity: 0;
+      transition: opacity 0.3s, transform 0.3s;
+    }
+    .service-card:hover .service-arrow {
+      opacity: 1;
+      transform: translateX(4px);
+    }
+
+    /* ─── DATA SECTION ─── */
+    .data-section {
+      padding: 100px 60px;
+      background: var(--bg-card);
+    }
+    .data-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .data-metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 2px;
+    }
+    .metric-box {
+      background: var(--bg-dark);
+      padding: 32px 28px;
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+    }
+    .metric-box::after {
+      content: '';
+      position: absolute;
+      bottom: 0; left: 0;
+      height: 2px;
+      width: 0;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      transition: width 1.2s ease;
+    }
+    .metric-box.animate::after { width: 100%; }
+    .metric-value {
+      font-size: 42px;
+      font-weight: 900;
+      letter-spacing: -2px;
+      background: linear-gradient(135deg, #fff, var(--primary));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .metric-unit {
+      font-size: 20px;
+      font-weight: 400;
+    }
+    .metric-name {
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-top: 8px;
+    }
+
+    /* ─── TECH BAR ─── */
+    .tech-bar {
+      padding: 80px 60px;
+      background: var(--bg-dark);
+    }
+    .tech-bar-inner {
+      display: flex;
+      align-items: center;
+      gap: 64px;
+    }
+    .tech-label {
+      font-size: 12px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .tech-logos {
+      display: flex;
+      gap: 48px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    .tech-logo-item {
+      font-size: 14px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.25);
+      letter-spacing: 1px;
+      transition: color 0.2s;
+    }
+    .tech-logo-item:hover { color: rgba(255,255,255,0.7); }
+
+    /* ─── ABOUT ─── */
+    .about {
+      padding: 120px 60px;
+    }
+    .about-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .about-visual {
+      position: relative;
+      height: 440px;
+    }
+    .about-card-main {
+      position: absolute;
+      left: 0; top: 40px;
+      width: 300px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+    }
+    .about-card-accent {
+      position: absolute;
+      right: 0; bottom: 40px;
+      width: 240px;
+      background: linear-gradient(135deg, rgba(0,229,255,0.08), rgba(124,77,255,0.08));
+      border: 1px solid rgba(124,77,255,0.3);
+      border-radius: 12px;
+      padding: 24px;
+    }
+    .about-card-mini {
+      position: absolute;
+      right: 60px; top: 0;
+      background: var(--bg-card2);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 16px 20px;
+    }
+    .mini-label { font-size: 11px; color: var(--text-muted); }
+    .mini-value { font-size: 24px; font-weight: 800; color: var(--primary); }
+    .chart-bar-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .chart-bar-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .chart-bar-label { font-size: 11px; color: var(--text-muted); width: 60px; flex-shrink: 0; }
+    .chart-bar-track {
+      flex: 1;
+      height: 4px;
+      background: rgba(255,255,255,0.05);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+    .chart-bar-fill {
+      height: 100%;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--primary), var(--secondary));
+      animation: bar-grow 1.5s ease forwards;
+    }
+    @keyframes bar-grow {
+      from { width: 0 !important; }
+    }
+    .chart-bar-val { font-size: 11px; color: var(--text-muted); width: 36px; text-align: right; }
+
+    /* ─── CAREERS ─── */
+    .careers {
+      padding: 100px 60px;
+      background: var(--bg-card);
+    }
+    .careers-inner {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+    .positions-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .position-item {
+      background: var(--bg-dark);
+      padding: 24px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid transparent;
+      transition: all 0.25s;
+      cursor: pointer;
+    }
+    .position-item:hover {
+      border-color: var(--border);
+      background: var(--bg-card2);
+    }
+    .position-dept {
+      font-size: 10px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+    .position-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+    }
+    .position-type {
+      font-size: 12px;
+      color: var(--text-muted);
+      border: 1px solid rgba(255,255,255,0.1);
+      padding: 4px 12px;
+      border-radius: 20px;
+    }
+
+    /* ─── NEWS ─── */
+    .news {
+      padding: 100px 60px;
+    }
+    .news-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      margin-bottom: 48px;
+    }
+    .news-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 2px;
+    }
+    .news-card {
+      background: var(--bg-card);
+      padding: 32px;
+      border: 1px solid transparent;
+      transition: all 0.25s;
+    }
+    .news-card:hover {
+      border-color: var(--border);
+      background: var(--bg-card2);
+    }
+    .news-card.featured { padding: 40px; }
+    .news-date {
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 1px;
+      margin-bottom: 12px;
+    }
+    .news-cat {
+      display: inline-block;
+      font-size: 10px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--primary);
+      background: rgba(0,229,255,0.08);
+      border: 1px solid rgba(0,229,255,0.2);
+      padding: 3px 10px;
+      border-radius: 3px;
+      margin-bottom: 14px;
+    }
+    .news-title {
+      font-size: 16px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.5;
+    }
+    .news-card.featured .news-title {
+      font-size: 22px;
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      background: var(--bg-card);
+      padding: 80px 60px 40px;
+      border-top: 1px solid var(--border);
+      position: relative;
+      z-index: 1;
+    }
+    .footer-top {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1fr;
+      gap: 60px;
+      margin-bottom: 60px;
+    }
+    .footer-brand .nav-logo {
+      font-size: 32px;
+      display: block;
+      margin-bottom: 16px;
+    }
+    .footer-desc {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.75;
+    }
+    .footer-col-title {
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 20px;
+    }
+    .footer-links {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .footer-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 14px;
+      transition: color 0.2s;
+    }
+    .footer-links a:hover { color: var(--primary); }
+    .footer-bottom {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-top: 32px;
+      border-top: 1px solid var(--border);
+    }
+    .footer-copy {
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+    .footer-badges {
+      display: flex;
+      gap: 16px;
+    }
+    .footer-badge {
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: var(--text-muted);
+      border: 1px solid rgba(255,255,255,0.08);
+      padding: 5px 12px;
+      border-radius: 20px;
+    }
+
+    /* ─── SCROLL REVEAL ─── */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ─── RESPONSIVE ─── */
+    @media (max-width: 1024px) {
+      nav { padding: 16px 32px; }
+      .hero { padding: 0 32px; }
+      .hero-visual { display: none; }
+      .services { padding: 80px 32px; }
+      .services-grid { grid-template-columns: 1fr 1fr; }
+      .data-section { padding: 80px 32px; }
+      .data-inner { grid-template-columns: 1fr; gap: 48px; }
+      .about { padding: 80px 32px; }
+      .about-inner { grid-template-columns: 1fr; }
+      .about-visual { display: none; }
+      .careers { padding: 80px 32px; }
+      .careers-inner { grid-template-columns: 1fr; }
+      .news { padding: 80px 32px; }
+      .news-grid { grid-template-columns: 1fr; }
+      footer { padding: 60px 32px 32px; }
+      .footer-top { grid-template-columns: 1fr 1fr; gap: 40px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Animated background canvas -->
+<canvas id="canvas-bg"></canvas>
+
+<!-- ─── NAVIGATION ─── -->
+<nav id="nav">
+  <div class="nav-logo">fl<span>u</span>ct</div>
+  <ul class="nav-links">
+    <li><a href="#about">About</a></li>
+    <li><a href="#services">Service</a></li>
+    <li><a href="#company">Company</a></li>
+    <li><a href="#careers">Careers</a></li>
+    <li><a href="#news">News</a></li>
+    <li><a href="#contact" class="nav-cta">Contact</a></li>
+  </ul>
+</nav>
+
+<!-- ─── HERO ─── -->
+<section class="hero">
+  <div class="hero-content">
+    <div class="hero-badge">Ad-Tech Company · Since 2008</div>
+    <h1>
+      <span class="line1">パブリッシャーの未来を、</span>
+      <span class="line2">パブリッシャーと創る。</span>
+    </h1>
+    <p class="hero-sub">
+      日本最大級のSSPとデータテクノロジーで、<br>
+      メディアの収益最大化と次世代広告体験を実現する。
+    </p>
+    <div class="hero-actions">
+      <a href="#services" class="btn-primary">サービスを見る</a>
+      <a href="#about" class="btn-outline">fluctについて</a>
+    </div>
+    <div class="hero-stats">
+      <div class="stat-item">
+        <div class="stat-num">2008</div>
+        <div class="stat-label">FOUNDED</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">No.1</div>
+        <div class="stat-label">SSP IN JAPAN</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">6+</div>
+        <div class="stat-label">AD-TECH PRODUCTS</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">CARTA</div>
+        <div class="stat-label">HOLDINGS GROUP</div>
+      </div>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <div class="hex-grid">
+      <div class="hex-ring"></div>
+      <div class="hex-ring"></div>
+      <div class="hex-ring"></div>
+      <div class="hex-ring"></div>
+      <div class="hex-core"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TICKER ─── -->
+<div class="ticker-wrap">
+  <div class="ticker">
+    <span>SSP</span><span>Open Bidding</span><span>Header Bidding</span>
+    <span>Prebid</span><span>Data Exchange</span><span>Ad Monetization</span>
+    <span>Publisher Tech</span><span>DSP Connect</span><span>Video Ad</span>
+    <span>Programmatic</span><span>DATA STRAP</span><span>BID STRAP</span>
+    <span>SSP</span><span>Open Bidding</span><span>Header Bidding</span>
+    <span>Prebid</span><span>Data Exchange</span><span>Ad Monetization</span>
+    <span>Publisher Tech</span><span>DSP Connect</span><span>Video Ad</span>
+    <span>Programmatic</span><span>DATA STRAP</span><span>BID STRAP</span>
+  </div>
+</div>
+
+<!-- ─── SERVICES ─── -->
+<section class="services" id="services">
+  <div class="services-header reveal">
+    <div>
+      <div class="section-label">Our Products</div>
+      <h2 class="section-title">収益と成長を加速する<br>アドテクスタック</h2>
+    </div>
+    <p class="section-desc">
+      fluctが開発・提供する6つのプロダクトが、<br>
+      パブリッシャーのあらゆる課題を解決します。
+    </p>
+  </div>
+  <div class="services-grid">
+
+    <div class="service-card reveal">
+      <div class="service-icon">⚡</div>
+      <div class="service-tag">Core Platform</div>
+      <div class="service-name">fluct SSP</div>
+      <p class="service-desc">2010年から強化し続けた自社開発SSP。業界最大クラスのDSP接続数で高単価配信を実現し、パブリッシャーの収益を最大化します。</p>
+      <a href="#" class="service-arrow">詳細を見る →</a>
+    </div>
+
+    <div class="service-card reveal">
+      <div class="service-icon">🎯</div>
+      <div class="service-tag">Google Official</div>
+      <div class="service-name">Open Bidding</div>
+      <p class="service-desc">Googleの公式認定エクスチェンジパートナーとして、日本・海外の広告在庫に対応。ブランドからパフォーマンスキャンペーンまで幅広く支援します。</p>
+      <a href="#" class="service-arrow">詳細を見る →</a>
+    </div>
+
+    <div class="service-card reveal">
+      <div class="service-icon">📊</div>
+      <div class="service-tag">Analytics</div>
+      <div class="service-name">DATA STRAP</div>
+      <p class="service-desc">複数デマンドのレポートを自動集計するダッシュボード。広告運用の工数を劇的に削減し、データドリブンな意思決定を支援します。</p>
+      <a href="#" class="service-arrow">詳細を見る →</a>
+    </div>
+
+    <div class="service-card reveal">
+      <div class="service-icon">🔀</div>
+      <div class="service-tag">Header Bidding</div>
+      <div class="service-name">BID STRAP</div>
+      <p class="service-desc">Prebidベースのヘッダービディングソリューション。多重オークションで新たな収益機会を創出し、広告収益の底上げを実現します。</p>
+      <a href="#" class="service-arrow">詳細を見る →</a>
+    </div>
+
+    <div class="service-card reveal">
+      <div class="service-icon">🎬</div>
+      <div class="service-tag">Creative</div>
+      <div class="service-name">GOLDSPOT</div>
+      <p class="service-desc">HTMLベースのビデオ・アニメーション広告テンプレートプラットフォーム。高品質なクリエイティブで広告効果を最大化します。</p>
+      <a href="#" class="service-arrow">詳細を見る →</a>
+    </div>
+
+    <div class="service-card reveal">
+      <div class="service-icon">🧠</div>
+      <div class="service-tag">Data Exchange</div>
+      <div class="service-name">DataCurrent</div>
+      <p class="service-desc">第一・二・三者データを活用したデータエクスチェンジャー。ファーストパーティデータを最大限に活用し、ターゲティング精度を向上させます。</p>
+      <a href="#" class="service-arrow">詳細を見る →</a>
+    </div>
+
+  </div>
+</section>
+
+<!-- ─── DATA METRICS ─── -->
+<section class="data-section" id="about">
+  <div class="data-inner">
+    <div class="reveal">
+      <div class="section-label">Numbers &amp; Data</div>
+      <h2 class="section-title">データが証明する<br>fluctの実力</h2>
+      <p class="section-desc" style="margin-top:16px;">
+        電通・CARTA HOLDINGSグループの共通資産である高い技術力と、15年以上の実績で積み上げたデータ資産が、パブリッシャーの成長を支えます。
+      </p>
+    </div>
+    <div class="data-metrics">
+      <div class="metric-box reveal">
+        <div class="metric-value">15<span class="metric-unit">年+</span></div>
+        <div class="metric-name">アドテク事業の実績</div>
+      </div>
+      <div class="metric-box reveal">
+        <div class="metric-value">最大<span class="metric-unit">級</span></div>
+        <div class="metric-name">国内DSP接続数</div>
+      </div>
+      <div class="metric-box reveal">
+        <div class="metric-value">6<span class="metric-unit">製品</span></div>
+        <div class="metric-name">自社開発プロダクト</div>
+      </div>
+      <div class="metric-box reveal">
+        <div class="metric-value">3<span class="metric-unit">者</span></div>
+        <div class="metric-name">データ活用（1st/2nd/3rd）</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── TECH PARTNERS ─── -->
+<div class="tech-bar">
+  <div class="tech-bar-inner">
+    <span class="tech-label">Partner &amp; Tech</span>
+    <div class="tech-logos">
+      <span class="tech-logo-item">Google</span>
+      <span class="tech-logo-item">Prebid</span>
+      <span class="tech-logo-item">CARTA HOLDINGS</span>
+      <span class="tech-logo-item">電通グループ</span>
+      <span class="tech-logo-item">IAB</span>
+      <span class="tech-logo-item">OpenRTB</span>
+      <span class="tech-logo-item">DSP Connect</span>
+    </div>
+  </div>
+</div>
+
+<!-- ─── ABOUT ─── -->
+<section class="about" id="company">
+  <div class="about-inner">
+    <div class="about-visual">
+      <div class="about-card-main reveal">
+        <div class="section-label" style="margin-bottom:20px;">Revenue Growth</div>
+        <div class="chart-bar-wrap">
+          <div class="chart-bar-item">
+            <span class="chart-bar-label">SSP</span>
+            <div class="chart-bar-track"><div class="chart-bar-fill" style="width:92%"></div></div>
+            <span class="chart-bar-val">92%</span>
+          </div>
+          <div class="chart-bar-item">
+            <span class="chart-bar-label">Bidding</span>
+            <div class="chart-bar-track"><div class="chart-bar-fill" style="width:78%"></div></div>
+            <span class="chart-bar-val">78%</span>
+          </div>
+          <div class="chart-bar-item">
+            <span class="chart-bar-label">Data</span>
+            <div class="chart-bar-track"><div class="chart-bar-fill" style="width:85%"></div></div>
+            <span class="chart-bar-val">85%</span>
+          </div>
+          <div class="chart-bar-item">
+            <span class="chart-bar-label">Video</span>
+            <div class="chart-bar-track"><div class="chart-bar-fill" style="width:67%"></div></div>
+            <span class="chart-bar-val">67%</span>
+          </div>
+        </div>
+      </div>
+      <div class="about-card-mini reveal">
+        <div class="mini-label">設立</div>
+        <div class="mini-value">2008</div>
+      </div>
+      <div class="about-card-accent reveal">
+        <div class="section-label">Head Office</div>
+        <div style="font-size:14px; color: var(--text); line-height:1.6; margin-top:8px;">
+          虎ノ門ヒルズ<br>
+          <span style="color: var(--text-muted); font-size:12px;">東京都港区虎ノ門2-6-1</span>
+        </div>
+      </div>
+    </div>
+    <div class="reveal">
+      <div class="section-label">About fluct</div>
+      <h2 class="section-title">アドテクで切り拓く<br>パブリッシャーの未来</h2>
+      <p class="section-desc" style="margin-top:20px; margin-bottom:20px;">
+        fluctは、パブリッシャーとWebメディアを顧客とするメディアコンサルティング・アドテクカンパニーです。電通・CARTA HOLDINGSグループの一員として、高い技術力でメディア運営の収益化と集客を支援します。
+      </p>
+      <p class="section-desc">
+        単なるテクノロジーベンダーではなく、パブリッシャーのナビゲーターとして、進むべき方向を共に描き、高みを目指すパートナーです。
+      </p>
+      <div style="display:flex; gap:32px; margin-top:40px;">
+        <div>
+          <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px; letter-spacing:1px;">代表取締役CEO</div>
+          <div style="font-size:16px; font-weight:700;">藤井 洋太</div>
+        </div>
+        <div>
+          <div style="font-size:12px; color:var(--text-muted); margin-bottom:6px; letter-spacing:1px;">代表取締役COO</div>
+          <div style="font-size:16px; font-weight:700;">黒田 岳志</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CAREERS ─── -->
+<section class="careers" id="careers">
+  <div class="careers-inner">
+    <div class="reveal">
+      <div class="section-label">We're Hiring</div>
+      <h2 class="section-title">未来のアドテクを<br>一緒に創りませんか</h2>
+      <p class="section-desc" style="margin-top:20px; margin-bottom:36px;">
+        fluctでは、パブリッシャーの課題を技術で解決したいエンジニア・ビジネスパーソンを積極採用しています。
+      </p>
+      <a href="#" class="btn-primary">採用情報を見る</a>
+    </div>
+    <div class="positions-list reveal">
+      <div class="position-item">
+        <div class="position-left">
+          <div class="position-dept">Engineering</div>
+          <div class="position-title">バックエンドエンジニア</div>
+        </div>
+        <span class="position-type">正社員</span>
+      </div>
+      <div class="position-item">
+        <div class="position-left">
+          <div class="position-dept">Engineering</div>
+          <div class="position-title">フロントエンドエンジニア</div>
+        </div>
+        <span class="position-type">正社員</span>
+      </div>
+      <div class="position-item">
+        <div class="position-left">
+          <div class="position-dept">Business</div>
+          <div class="position-title">アドテクコンサルタント</div>
+        </div>
+        <span class="position-type">正社員</span>
+      </div>
+      <div class="position-item">
+        <div class="position-left">
+          <div class="position-dept">Data</div>
+          <div class="position-title">データサイエンティスト</div>
+        </div>
+        <span class="position-type">正社員</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── NEWS ─── -->
+<section class="news" id="news">
+  <div class="news-header reveal">
+    <div>
+      <div class="section-label">Latest News</div>
+      <h2 class="section-title">ニュース &amp; インサイト</h2>
+    </div>
+    <a href="#" class="btn-outline" style="font-size:13px; padding:10px 24px;">すべて見る</a>
+  </div>
+  <div class="news-grid">
+    <div class="news-card featured reveal">
+      <div class="news-date">2025.01.15</div>
+      <div class="news-cat">プレスリリース</div>
+      <div class="news-title">fluct、Google Open Bidding公式認定パートナーとして日本市場でのプログラマティック広告取引をさらに拡大</div>
+    </div>
+    <div class="news-card reveal">
+      <div class="news-date">2024.12.10</div>
+      <div class="news-cat">サービス</div>
+      <div class="news-title">DATA STRAP 新機能リリース：AIによる収益予測機能を追加</div>
+    </div>
+    <div class="news-card reveal">
+      <div class="news-date">2024.11.22</div>
+      <div class="news-cat">イベント</div>
+      <div class="news-title">アドテクカンファレンス2024に登壇 — ヘッダービディングの最前線</div>
+    </div>
+  </div>
+</section>
+
+<!-- ─── CTA ─── -->
+<section style="padding:100px 60px; background:var(--bg-card); position:relative; z-index:1; overflow:hidden;" id="contact">
+  <div style="position:absolute; top:50%; left:50%; transform:translate(-50%,-50%); width:600px; height:600px; background:radial-gradient(circle, rgba(0,229,255,0.06) 0%, transparent 70%); pointer-events:none;"></div>
+  <div style="text-align:center; position:relative;" class="reveal">
+    <div class="section-label" style="text-align:center; display:block;">Get in Touch</div>
+    <h2 class="section-title" style="font-size:clamp(32px,4vw,54px); margin:0 auto 20px;">一緒に、収益の限界を超えよう。</h2>
+    <p class="section-desc" style="margin:0 auto 48px; text-align:center;">
+      fluctの専門チームが、貴社のメディア収益化をトータルサポートします。<br>まずはお気軽にお問い合わせください。
+    </p>
+    <div style="display:flex; gap:16px; justify-content:center; flex-wrap:wrap;">
+      <a href="#" class="btn-primary" style="font-size:16px; padding:18px 48px;">お問い合わせ</a>
+      <a href="#" class="btn-outline" style="font-size:16px; padding:17px 48px;">資料請求</a>
+    </div>
+  </div>
+</section>
+
+<!-- ─── FOOTER ─── -->
+<footer>
+  <div class="footer-top">
+    <div class="footer-brand">
+      <span class="nav-logo">fl<span>u</span>ct</span>
+      <p class="footer-desc">
+        パブリッシャーとWebメディアを顧客とする<br>
+        メディアコンサルティング・アドテクカンパニー。<br>
+        電通・CARTA HOLDINGSグループ
+      </p>
+    </div>
+    <div>
+      <div class="footer-col-title">Service</div>
+      <ul class="footer-links">
+        <li><a href="#">fluct SSP</a></li>
+        <li><a href="#">Open Bidding</a></li>
+        <li><a href="#">DATA STRAP</a></li>
+        <li><a href="#">BID STRAP</a></li>
+        <li><a href="#">GOLDSPOT</a></li>
+        <li><a href="#">DataCurrent</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Company</div>
+      <ul class="footer-links">
+        <li><a href="#">About</a></li>
+        <li><a href="#">Company</a></li>
+        <li><a href="#">News</a></li>
+        <li><a href="#">Careers</a></li>
+      </ul>
+    </div>
+    <div>
+      <div class="footer-col-title">Contact</div>
+      <ul class="footer-links">
+        <li><a href="#">お問い合わせ</a></li>
+        <li><a href="#">資料請求</a></li>
+        <li><a href="#">プライバシーポリシー</a></li>
+      </ul>
+      <div style="margin-top:24px; font-size:12px; color:var(--text-muted); line-height:1.7;">
+        東京都港区虎ノ門2-6-1<br>虎ノ門ヒルズ
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <div class="footer-copy">© 2008–2025 株式会社fluct. All Rights Reserved.</div>
+    <div class="footer-badges">
+      <span class="footer-badge">Google Partner</span>
+      <span class="footer-badge">CARTA HOLDINGS</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+  // ─── Canvas particle network ───
+  const canvas = document.getElementById('canvas-bg');
+  const ctx = canvas.getContext('2d');
+  let W, H, particles = [], mouse = { x: -9999, y: -9999 };
+
+  function resize() {
+    W = canvas.width = window.innerWidth;
+    H = canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  class Particle {
+    constructor() { this.reset(); }
+    reset() {
+      this.x = Math.random() * W;
+      this.y = Math.random() * H;
+      this.vx = (Math.random() - 0.5) * 0.4;
+      this.vy = (Math.random() - 0.5) * 0.4;
+      this.r = Math.random() * 1.5 + 0.5;
+      this.alpha = Math.random() * 0.5 + 0.2;
+    }
+    update() {
+      this.x += this.vx;
+      this.y += this.vy;
+      if (this.x < 0 || this.x > W) this.vx *= -1;
+      if (this.y < 0 || this.y > H) this.vy *= -1;
+    }
+    draw() {
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(0,229,255,${this.alpha})`;
+      ctx.fill();
+    }
+  }
+
+  for (let i = 0; i < 120; i++) particles.push(new Particle());
+
+  function drawLines() {
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i + 1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (d < 130) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(0,229,255,${0.12 * (1 - d / 130)})`;
+          ctx.lineWidth = 0.5;
+          ctx.stroke();
+        }
+      }
+    }
+  }
+
+  function animate() {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach(p => { p.update(); p.draw(); });
+    drawLines();
+    requestAnimationFrame(animate);
+  }
+  animate();
+
+  // ─── Nav scroll ───
+  window.addEventListener('scroll', () => {
+    document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 60);
+  });
+
+  // ─── Scroll reveal ───
+  const revealEls = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry, i) => {
+      if (entry.isIntersecting) {
+        setTimeout(() => entry.target.classList.add('visible'), i * 60);
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -40px 0px' });
+  revealEls.forEach(el => observer.observe(el));
+
+  // ─── Metric box animate ───
+  const metricObserver = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('animate');
+        metricObserver.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.3 });
+  document.querySelectorAll('.metric-box').forEach(el => metricObserver.observe(el));
+</script>
+</body>
+</html>
